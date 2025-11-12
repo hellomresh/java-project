@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VoteX - Your Voice Matters</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 25px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        .btn-success {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        .btn:disabled {
+            background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        .message {
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            text-align: center;
+            font-size: 1.1rem;
+            backdrop-filter: blur(10px);
+        }
+        .instruction {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        .candidates-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .candidates-title {
+            margin-bottom: 25px;
+            color: #4ecdc4;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+        .candidate-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 15px 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        .candidate-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+        .candidate-info {
+            flex: 1;
+        }
+        .candidate-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .candidate-party {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        .voted-overlay {
+            background: rgba(231, 76, 60, 0.1);
+            border-color: rgba(231, 76, 60, 0.3);
+        }
+        .no-candidates {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗳️ Your Voice Matters</h1>
+            <a href="/logout" class="btn btn-danger">🚪 Logout</a>
+        </div>
+        
+        <div th:if="${hasVoted}" class="message">
+            ✅ You have successfully cast your vote! Thank you for participating in democracy.
+        </div>
+        
+        <div th:unless="${hasVoted}" class="instruction">
+            🎯 Please select your preferred candidate below:
+        </div>
+        
+        <div class="candidates-container" th:unless="${candidates.empty}">
+            <h3 class="candidates-title">🏆 Election Candidates</h3>
+            
+            <div th:each="candidate : ${candidates}" class="candidate-card" th:class="${hasVoted ? 'candidate-card voted-overlay' : 'candidate-card'}">
+                <div class="candidate-info">
+                    <div class="candidate-name" th:text="${candidate.name}"></div>
+                    <div class="candidate-party" th:text="'Party: ' + ${candidate.party}"></div>
+                </div>
+                <div>
+                    <form method="post" th:action="@{/voter/vote/{id}(id=${candidate.id})}" style="display: inline;">
+                        <button type="submit" class="btn btn-success" th:disabled="${hasVoted}" 
+                                onclick="return confirm('Are you sure you want to vote for this candidate? This action cannot be undone.')">
+                            <span th:if="${hasVoted}">✓ Voted</span>
+                            <span th:unless="${hasVoted}">🗳️ Cast Vote</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div th:if="${candidates.empty}" class="candidates-container">
+            <div class="no-candidates">
+                🚧 No candidates are currently available for voting.
+            </div>
+        </div>
+    </div>
+</body>
+</html>

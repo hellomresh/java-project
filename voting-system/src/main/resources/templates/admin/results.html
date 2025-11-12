@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VoteX - Election Results</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 25px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+        .header-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+        }
+        .btn-danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        .results-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .results-title {
+            margin-bottom: 30px;
+            color: #4ecdc4;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+        .result-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 15px 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .result-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(78, 205, 196, 0.3), transparent);
+            transition: width 0.5s ease;
+        }
+        .winner {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 193, 7, 0.1));
+            border-color: rgba(255, 215, 0, 0.5);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+        }
+        .winner::before {
+            background: linear-gradient(90deg, rgba(255, 215, 0, 0.4), transparent);
+        }
+        .rank {
+            font-size: 2rem;
+            font-weight: 700;
+            width: 60px;
+            text-align: center;
+            z-index: 2;
+            position: relative;
+        }
+        .winner .rank {
+            color: #ffd700;
+        }
+        .candidate-info {
+            flex: 1;
+            margin-left: 20px;
+            z-index: 2;
+            position: relative;
+        }
+        .candidate-name {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .candidate-party {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        .vote-stats {
+            text-align: right;
+            z-index: 2;
+            position: relative;
+        }
+        .vote-count {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .vote-percentage {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .crown {
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            font-size: 2rem;
+            z-index: 3;
+        }
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏆 Election Results</h1>
+            <div class="header-buttons">
+                <a href="/admin/dashboard" class="btn btn-primary">← Dashboard</a>
+                <a href="/logout" class="btn btn-danger">🚪 Logout</a>
+            </div>
+        </div>
+        
+        <div class="results-container">
+            <h3 class="results-title">📈 Live Election Results</h3>
+            
+            <div th:each="candidate, iterStat : ${candidates}" class="result-card" th:class="${iterStat.index == 0 ? 'result-card winner' : 'result-card'}">
+                <div th:if="${iterStat.index == 0}" class="crown">👑</div>
+                
+                <div class="rank">
+                    <span th:if="${iterStat.index == 0}">🥇</span>
+                    <span th:if="${iterStat.index == 1}">🥈</span>
+                    <span th:if="${iterStat.index == 2}">🥉</span>
+                    <span th:if="${iterStat.index > 2}" th:text="${iterStat.index + 1}"></span>
+                </div>
+                
+                <div class="candidate-info">
+                    <div class="candidate-name" th:text="${candidate.name}"></div>
+                    <div class="candidate-party" th:text="'Party: ' + ${candidate.party}"></div>
+                </div>
+                
+                <div class="vote-stats">
+                    <div class="vote-count" th:text="${candidate.voteCount} + ' votes'"></div>
+                    <div class="vote-percentage" th:text="${totalVotes > 0 ? #numbers.formatDecimal(candidate.voteCount * 100.0 / totalVotes, 1, 2) + '%' : '0.00%'}"></div>
+                </div>
+            </div>
+            
+            <div th:if="${candidates.empty}" class="no-results">
+                🚧 No voting results available yet.
+            </div>
+        </div>
+    </div>
+</body>
+</html>

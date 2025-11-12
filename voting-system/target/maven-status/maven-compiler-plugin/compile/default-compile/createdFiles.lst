@@ -1,0 +1,13 @@
+com\voting\config\DataInitializer.class
+com\voting\entity\User.class
+com\voting\controller\AdminController.class
+com\voting\controller\MainController.class
+com\voting\entity\Candidate.class
+com\voting\service\UserService.class
+com\voting\repository\CandidateRepository.class
+com\voting\service\CustomUserDetailsService.class
+com\voting\VotingSystemApplication.class
+com\voting\repository\UserRepository.class
+com\voting\service\CandidateService.class
+com\voting\controller\VoterController.class
+com\voting\config\SecurityConfig.class
